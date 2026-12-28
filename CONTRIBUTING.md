@@ -22,3 +22,9 @@ Some more helpful commands:
   * `make docs && make open-docs` opens godoc in your browser, `make kill-docs` kills the godoc server.
     Repeatedly call `make docs` to refresh the server.
   * Set the `DOCKER_API_VERSION` environment variable to the latest supported version if you get errors regarding the docker client API version being too new.
+
+## CI
+
+Forgejo runs lint, the unchanged `make test` on Go 1.25/1.26 (including PostgreSQL 14–18), and a non-publishing GoReleaser snapshot check on `master` pushes or manual dispatch. Tests use a job-local Docker 28 daemon because the existing test helpers pin Docker API 1.41. Coverage profiles are stored as per-Go-version artifacts.
+
+GitHub CI, Coveralls reporting, tag releases, and Docker publishing remain unchanged during this rollout. Forgejo does not publish releases or send Coveralls status updates.
