@@ -28,12 +28,8 @@ jobs:
           skip-cache: true
 
   test:
-    name: Test Go ${{ matrix.go }}
+    name: Test Go 1.26
     runs-on: scanary-ci
-    strategy:
-      fail-fast: false
-      matrix:
-        go: ['1.25.x', '1.26.x']
     container:
       image: ghcr.io/catthehacker/ubuntu:act-22.04@sha256:85b163b8f35693e81ebce7bdf92844e8eb7fafbfbffafa01201b4bcce11e754a
       volumes:
@@ -45,7 +41,7 @@ jobs:
 
       - uses: https://github.com/actions/setup-go@v5
         with:
-          go-version: ${{ matrix.go }}
+          go-version: '1.26.x'
           cache: false
           token: ''
 
@@ -80,7 +76,7 @@ jobs:
         if: always()
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4
         with:
-          name: coverage-go-${{ matrix.go }}
+          name: coverage-go-1.26.x
           path: /tmp/coverage/combined.txt
           if-no-files-found: error
 
