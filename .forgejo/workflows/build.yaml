@@ -1,0 +1,111 @@
+name: Go Build and Test
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: scanary-ci
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: https://github.com/actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+          token: ''
+
+      - uses: https://github.com/golangci/golangci-lint-action@v9
+        env:
+          GITHUB_TOKEN: ''
+        with:
+          version: v2.11.4
+          github-token: ''
+          skip-cache: true
+
+  test:
+    name: Test Go ${{ matrix.go }}
+    runs-on: scanary-ci
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.25.x', '1.26.x']
+    container:
+      image: ghcr.io/catthehacker/ubuntu:act-22.04@sha256:85b163b8f35693e81ebce7bdf92844e8eb7fafbfbffafa01201b4bcce11e754a
+      volumes:
+        - /var/lib/dind
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: https://github.com/actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+          token: ''
+
+      - name: Set up job-local Docker
+        uses: https://github.com/docker/setup-docker-action@v5.8.0
+        env:
+          GITHUB_TOKEN: ''
+        with:
+          # Existing test helpers pin API 1.41, which Docker 29 rejects.
+          version: v28.5.2
+          github-token: ${{ secrets.CONTRIB_TOKEN }}
+          set-host: true
+          runtime-basedir: /var/lib/dind
+          daemon-config: |
+            {
+              "bip": "10.200.0.1/24",
+              "default-address-pools": [{"base": "10.201.0.0/16", "size": 24}],
+              "proxies": {
+                "http-proxy": "http://172.17.0.1:3128",
+                "https-proxy": "http://172.17.0.1:3128",
+                "no-proxy": "localhost,127.0.0.1,::1,169.254.169.254"
+              }
+            }
+
+      - name: Verify Docker is running inside this job
+        run: test "$(docker info --format '{{.Name}}')" = "$(hostname)"
+
+      - name: Run tests, race detector, benchmarks and coverage
+        run: make test COVERAGE_DIR=/tmp/coverage
+
+      - name: Upload coverage
+        if: always()
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: coverage-go-${{ matrix.go }}
+          path: /tmp/coverage/combined.txt
+          if-no-files-found: error
+
+  release-check:
+    name: Validate release snapshot
+    needs: [lint, test]
+    runs-on: scanary-ci
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: https://github.com/actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+          token: ''
+
+      - run: echo "SOURCE=$(make echo-source)" >> "$GITHUB_ENV"
+      - run: echo "DATABASE=$(make echo-database)" >> "$GITHUB_ENV"
+
+      - uses: https://github.com/goreleaser/goreleaser-action@v5
+        with:
+          version: v1.26.2
+          args: release --snapshot --skip-publish --clean
+        env:
+          GITHUB_TOKEN: ''
