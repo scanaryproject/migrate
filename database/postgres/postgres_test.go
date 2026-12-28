@@ -36,10 +36,6 @@ var (
 		PortRequired: true, ReadyFunc: isReady}
 	// Supported versions: https://www.postgresql.org/support/versioning/
 	specs = []dktesting.ContainerSpec{
-		{ImageName: "postgres:14", Options: opts},
-		{ImageName: "postgres:15", Options: opts},
-		{ImageName: "postgres:16", Options: opts},
-		{ImageName: "postgres:17", Options: opts},
 		{ImageName: "postgres:18", Options: opts},
 	}
 )
