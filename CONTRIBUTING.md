@@ -25,6 +25,6 @@ Some more helpful commands:
 
 ## CI
 
-Forgejo runs lint, the unchanged `make test` on Go 1.25/1.26 (including PostgreSQL 14–18), and a non-publishing GoReleaser snapshot check on `master` pushes or manual dispatch. Tests use a job-local Docker 28 daemon because the existing test helpers pin Docker API 1.41. Coverage profiles are stored as per-Go-version artifacts.
+Forgejo runs lint, `make test` on Go 1.25/1.26 (PostgreSQL 18 only), and a non-publishing GoReleaser snapshot check on `master` pushes or manual dispatch. Both database drivers' test fixtures target PostgreSQL 18 in local and GitHub runs too. Tests use a job-local Docker 28 daemon because the existing test helpers pin Docker API 1.41. Coverage profiles are stored as per-Go-version artifacts.
 
-GitHub CI, Coveralls reporting, tag releases, and Docker publishing remain unchanged during this rollout. Forgejo does not publish releases or send Coveralls status updates.
+GitHub workflow definitions, Coveralls reporting, tag releases, and Docker publishing remain unchanged during this rollout. Forgejo does not publish releases or send Coveralls status updates.
