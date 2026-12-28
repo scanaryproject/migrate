@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/golang-migrate/migrate/v4"
 
@@ -32,6 +33,7 @@ const (
 
 var (
 	opts = dktest.Options{
+		PullTimeout:  5 * time.Minute,
 		Env:          map[string]string{"POSTGRES_PASSWORD": pgPassword},
 		PortRequired: true, ReadyFunc: isReady}
 	// Supported versions: https://www.postgresql.org/support/versioning/
